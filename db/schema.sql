@@ -80,3 +80,17 @@ create table if not exists login_attempts (
   at      timestamptz not null default now()
 );
 create index if not exists login_attempts_idx on login_attempts (ip_hash, at);
+
+
+-- Usuarios internos: administrador y empleados. Las contraseñas se guardan con scrypt.
+create table if not exists staff_users (
+  id bigserial primary key,
+  username text not null unique,
+  display_name text not null,
+  password_hash text not null,
+  role text not null default 'employee' check (role in ('admin','employee')),
+  active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists staff_users_active_idx on staff_users(active, role);

@@ -1,17 +1,17 @@
 import { handle, json, readJson, assertSameOrigin } from "@/lib/http";
-import { requireAdmin } from "@/lib/auth";
+import { requireOwner } from "@/lib/auth";
 import { getSettings, saveSettings, type Settings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
 export const GET = handle(async () => {
-  await requireAdmin();
+  await requireOwner();
   return json({ ok: true, settings: await getSettings() });
 });
 
 export const PUT = handle(async (req: Request) => {
   assertSameOrigin(req);
-  await requireAdmin();
+  await requireOwner();
   const b = await readJson(req, 5000);
   const patch: Partial<Settings> = {};
   if (typeof b.accepting_orders === "boolean") patch.accepting_orders = b.accepting_orders;

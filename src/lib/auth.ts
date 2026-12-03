@@ -1,17 +1,18 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual, scryptSync, randomBytes } from "node:crypto";
 import { ApiError } from "./http";
+import { q } from "./db";
 
 export const COOKIE = "mikos_admin";
-const MAX_AGE = 60 * 60 * 24 * 14; // 14 días (la tablet de cocina no tiene que iniciar sesión a diario)
-
+const MAX_AGE = 60 * 60 * 24 * 14;
+export type UserRole = "admin" | "employee";
+export type SessionUser = { name: string; role: UserRole; userId: number | null; username: string };
 function key() {
   const s = process.env.SESSION_SECRET;
   if (!s || s.length < 32) throw new Error("SESSION_SECRET debe tener al menos 32 caracteres");
   return new TextEncoder().encode(s);
 }
-
 export function checkPassword(input: string): boolean {
   const expected = process.env.ADMIN_PASSWORD;
   if (!expected) throw new Error("Falta ADMIN_PASSWORD");
@@ -19,39 +20,39 @@ export function checkPassword(input: string): boolean {
   const b = createHash("sha256").update(expected).digest();
   return timingSafeEqual(a, b);
 }
-
-export async function startSession(name: string) {
-  const token = await new SignJWT({ name })
-    .setProtectedHeader({ alg: "HS256" })
-    .setIssuedAt()
-    .setExpirationTime(`${MAX_AGE}s`)
-    .sign(key());
-  (await cookies()).set(COOKIE, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: MAX_AGE,
-  });
+export function makePasswordHash(password: string): string {
+  const salt = randomBytes(16).toString("hex");
+  return `scrypt:${salt}:${scryptSync(password, salt, 64).toString("hex")}`;
 }
-
-export async function endSession() {
-  (await cookies()).delete(COOKIE);
+export function verifyPasswordHash(password: string, stored: string): boolean {
+  const [kind, salt, hash] = stored.split(":");
+  if (kind !== "scrypt" || !salt || !hash) return false;
+  const actual = scryptSync(password, salt, 64);
+  const expected = Buffer.from(hash, "hex");
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
-
-export async function getSession(): Promise<{ name: string } | null> {
-  const t = (await cookies()).get(COOKIE)?.value;
-  if (!t) return null;
+export async function startSession(user: SessionUser) {
+  const token = await new SignJWT({ name: user.name, role: user.role, userId: user.userId, username: user.username })
+    .setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime(`${MAX_AGE}s`).sign(key());
+  (await cookies()).set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: MAX_AGE });
+}
+export async function endSession() { (await cookies()).delete(COOKIE); }
+export async function getSession(): Promise<SessionUser | null> {
+  const t = (await cookies()).get(COOKIE)?.value; if (!t) return null;
   try {
     const { payload } = await jwtVerify(t, key());
-    return { name: String(payload.name || "Caja") };
-  } catch {
-    return null;
-  }
+    const role = payload.role === "employee" ? "employee" : "admin";
+    const userId = typeof payload.userId === "number" ? payload.userId : null;
+    if (userId !== null) {
+      const rows = await q<{active:boolean}>("select active from staff_users where id=$1", [userId]);
+      if (!rows[0]?.active) return null;
+    }
+    return { name: String(payload.name || "Personal"), role, userId, username: String(payload.username || "admin") };
+  } catch { return null; }
 }
-
-export async function requireAdmin(): Promise<{ name: string }> {
-  const s = await getSession();
-  if (!s) throw new ApiError(401, "Sesión vencida. Vuelve a entrar.");
-  return s;
+export async function requireAdmin(): Promise<SessionUser> {
+  const s = await getSession(); if (!s) throw new ApiError(401, "Sesión vencida. Vuelve a entrar."); return s;
+}
+export async function requireOwner(): Promise<SessionUser> {
+  const s = await requireAdmin(); if (s.role !== "admin") throw new ApiError(403, "No tienes permisos para esta sección."); return s;
 }

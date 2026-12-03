@@ -1,12 +1,24 @@
 "use client";
 
 /** Imprime la tirilla en una página oculta (sin abrir pestañas). Con Chrome en modo --kiosk-printing sale directo a la impresora. */
-export function printTicket(id: string) {
-  const paper = (typeof localStorage !== "undefined" && localStorage.getItem("mikos-paper")) || "80";
+export function printTicket(
+  id: string,
+  mode: "packing" | "kitchen" = "packing"
+) {
+  const paper =
+    (typeof localStorage !== "undefined" &&
+      localStorage.getItem("mikos-paper")) ||
+    "80";
+
   const f = document.createElement("iframe");
-  f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
-  f.src = `/admin/ticket/${id}?print=1&w=${paper}`;
+
+  f.style.cssText =
+    "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+
+  f.src = `/admin/ticket/${id}?print=1&w=${paper}&mode=${mode}`;
+
   document.body.appendChild(f);
+
   setTimeout(() => f.remove(), 90_000);
 }
 

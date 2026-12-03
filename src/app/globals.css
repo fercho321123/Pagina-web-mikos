@@ -129,6 +129,8 @@ details summary{cursor:pointer;margin:14px 0 8px;font-weight:700}.extras{display
 .tk-row{display:flex;justify-content:space-between;gap:6px}
 .tk-obs{border:2px solid #000;padding:3px 5px;margin:4px 0;font-weight:900;font-size:1.1em;text-transform:uppercase}
 .tk-item{break-inside:avoid}
+.tk-kitchen-ticket{break-after:page;page-break-after:always}
+.tk-kitchen-ticket:last-child{break-after:auto;page-break-after:auto}
 @media print{
   html,body,.tk-page{background:#fff!important}
   .no-print{display:none!important}

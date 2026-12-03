@@ -34,8 +34,6 @@ export default function Board() {
   const audio = useRef<AudioContext | null>(null);
   const seen = useRef<Set<string> | null>(null);
   const lastRing = useRef(0);
-  const settingsRef = useRef(settings);
-  settingsRef.current = settings;
 
   const flash = (m: string) => { setToast(m); setTimeout(() => setToast(""), 4000); };
 
@@ -126,7 +124,6 @@ export default function Board() {
     }).catch(() => ({ status: 0, data: { ok: false, error: "Sin conexión. Intenta de nuevo." } as any }));
     if (data.ok) {
       setOrders((p) => p.map((x) => (x.id === o.id ? data.order : x)));
-      if (to === "CONFIRMADO" && settingsRef.current.auto_print) printTicket(o.id);
     } else {
       flash(data.error || "No se pudo actualizar.");
       if (status === 409) load();
@@ -139,7 +136,7 @@ export default function Board() {
     move(o, "CANCELADO", reason || "Sin motivo");
   };
 
-  const print = (o: Order) => { printTicket(o.id); setTimeout(load, 2500); };
+  const print = (o: Order, mode: "packing" | "kitchen" = "packing") => { printTicket(o.id, mode); setTimeout(load, 2500); };
 
   const setAccepting = async (v: boolean) => {
     if (!v && !confirm("¿Dejar de recibir pedidos desde la carta web?")) return;
@@ -195,7 +192,7 @@ export default function Board() {
                 <button className="link" onClick={() => move(o, o.status === "CANCELADO" ? "NUEVO" : "DESPACHADO")}>
                   {o.status === "CANCELADO" ? "Reabrir" : "Deshacer"}
                 </button>
-                <button className="link" onClick={() => print(o)}>Imprimir</button>
+                <button className="link" onClick={() => print(o, "packing")}>Empaque</button>
               </div>
             ))}
           </div>
@@ -207,7 +204,7 @@ export default function Board() {
 
 function Card({ o, now, onMove, onCancel, onPrint }: {
   o: Order; now: number;
-  onMove: (o: Order, to: string) => void; onCancel: (o: Order) => void; onPrint: (o: Order) => void;
+  onMove: (o: Order, to: string) => void; onCancel: (o: Order) => void; onPrint: (o: Order, mode?: "packing" | "kitchen") => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(true);
@@ -239,7 +236,8 @@ function Card({ o, now, onMove, onCancel, onPrint }: {
       {o.status === "CANCELADO" && <div className="oi-note">Cancelado{o.cancelReason ? `: ${o.cancelReason}` : ""}</div>}
       <div className="acts">
         {next && <button disabled={busy} className="btn btn-primary" onClick={() => run(() => onMove(o, next.to))}>{next.label}</button>}
-        <button className="btn" onClick={() => onPrint(o)}>🖨 Tirilla{o.printCount ? ` (${o.printCount})` : ""}</button>
+        <button className="btn" onClick={() => onPrint(o, "kitchen")}>🍳 Imprimir cocina</button>
+        <button className="btn" onClick={() => onPrint(o, "packing")}>📦 Imprimir empaque{o.printCount ? ` (${o.printCount})` : ""}</button>
         <a className="btn" href={wa} target="_blank" rel="noopener">💬</a>
       </div>
       <div className="acts small">

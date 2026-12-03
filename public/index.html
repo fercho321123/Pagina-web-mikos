@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MIKOS, territorio del sabor</title>
+<meta name="description" content="Carta virtual de burritos MIKOS. Arma tu burrito y pídelo a domicilio por WhatsApp.">
+<meta name="theme-color" content="#800100">
+<link rel="stylesheet" href="css/styles.css?v=6">
+</head>
+<body>
+<header class="top">
+  <a href="#inicio" class="brand"><img src="img/logo-wordmark.png" alt="MIKOS" height="30"></a>
+  <nav><a href="#armar" data-product="armar">Armar</a><a href="#tenders" data-product="tenders">Tenders</a></nav>
+  <button class="btn sm" data-go="resumen">Mi pedido <b class="count">0</b></button>
+</header>
+<button type="button" id="menuToggle" class="side-menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="menuPanel">Menú</button>
+<div id="menuVeil" class="menu-veil" hidden></div>
+<nav id="menuPanel" class="menu-panel" hidden aria-label="Elige qué vas a pedir">
+  <div class="menu-head"><span>¿Qué vas a pedir?</span><button type="button" id="menuClose" aria-label="Cerrar menú">✕</button></div>
+  <button type="button" class="menu-opt" data-product="armar"><span class="mo-n">Burritos</span><span class="mo-d">Arma el tuyo a tu gusto</span></button>
+  <button type="button" class="menu-opt" data-product="tenders"><span class="mo-n">Tenders</span><span class="mo-d">Paquetes con papas y salsas incluidas</span></button>
+</nav>
+<main id="inicio">
+  <section class="hero">
+    <div class="copy">
+      <h1><span class="ln">Territorio</span><span class="ln">del sabor</span></h1>
+      <p class="kick">Arma tu burrito como quieras</p>
+      <p>Elige tamaño, proteína, vegetal, toppings y salsas. Revisa tu pedido y envíalo por WhatsApp.</p>
+      <a class="btn" href="#armar" data-product="armar">Armar pedido</a>
+      <ul class="info" id="info"></ul>
+    </div>
+    <div class="art">
+      <img class="mono" src="img/logo-mikos.png" alt="MIKOS, mono con gafas y la lengua afuera">
+      <span class="sticker">Solo domicilios</span>
+    </div>
+  </section>
+  <div class="marquee" aria-hidden="true"><div id="marquee"></div></div>
+  <section id="armar" class="wrap">
+    <h2>Arma tu burrito</h2>
+    <ol id="steps" class="steps" aria-label="Progreso del pedido"></ol>
+    <div id="v-armar">
+    <p id="promo" class="promo" role="status"></p>
+    <div class="layout">
+      <div class="build">
+        <div class="group">
+          <div class="ghead"><span class="step">1</span><h3>Tamaño</h3></div>
+          <div id="sizes" class="sizes" role="radiogroup" aria-label="Tamaño"></div>
+          <div id="combo" class="combo" role="radiogroup" aria-label="Solo o combo"></div>
+        </div>
+        <div id="groups"></div>
+        <div id="extras"></div>
+        <div class="group"><div class="ghead"><span class="step" id="nstep"></span><h3>¿ALGUNA INDICACIÓN ESPECIAL?</h3><span class="cnt-label" id="ncount"></span></div><textarea id="note" rows="2" placeholder="Ej: Sin cebolla."></textarea></div>
+      </div>
+      <aside class="ticket" aria-label="Tu burrito">
+        <h3>Tu burrito <span id="tsize"></span></h3>
+        <ul id="tlines"></ul>
+        <div class="prog"><i id="pbar"></i></div>
+        <p id="status" role="status"></p>
+        <p id="errs" class="errs" role="alert"></p>
+        <button class="btn" id="add">Agregar al pedido</button>
+        <button type="button" class="go" data-go="resumen">Ver pedido (<b class="count">0</b>)</button>
+      </aside>
+    </div>
+    </div>
+  </section>
+  <div class="hz"></div>
+  <section id="tenders" class="wrap" hidden>
+    <h2>Chicken tenders</h2>
+    <p class="rule">Tenders de pollo crocantes con papas a la francesa. Cada paquete incluye 2 salsas a elegir.</p>
+    <div class="layout">
+      <div class="build">
+        <div class="group">
+          <div class="ghead"><span class="step">1</span><h3>Paquete</h3></div>
+          <div id="tpkgs" class="sizes" role="radiogroup" aria-label="Paquete de tenders"></div>
+        </div>
+        <div class="group">
+          <div class="ghead"><span class="step">2</span><h3>Salsas incluidas</h3><span class="cnt" id="tcnt"></span></div>
+          <p class="rule">Elige exactamente 2 salsas · incluidas en el precio.</p>
+          <div id="tsauces" class="grid"></div>
+        </div>
+        <div class="group">
+          <div class="ghead"><span class="step">3</span><h3>¿Quieres salsa adicional?</h3><span class="cnt-label">Vaso de 9 oz · se cobra aparte</span></div>
+          <div id="tcups" class="grid addons"></div>
+        </div>
+        <div class="group"><div class="ghead"><span class="step">4</span><h3>¿ALGUNA INDICACIÓN ESPECIAL?</h3><span class="cnt-label" id="tncount"></span></div><textarea id="tnote" rows="2" placeholder="Ej: bien crocantes."></textarea></div>
+      </div>
+      <aside class="ticket" aria-label="Tus tenders">
+        <h3>Tus tenders</h3>
+        <ul id="ttlines"></ul>
+        <p id="terrs" class="errs" role="alert"></p>
+        <button class="btn" id="tadd">Agregar al pedido</button>
+        <button type="button" class="go" data-go="resumen">Ver pedido (<b class="count">0</b>)</button>
+      </aside>
+    </div>
+  </section>
+  <div class="hz"></div>
+  <section id="pedido" class="wrap">
+    <div id="v-resumen" hidden>
+      <h2>Tu pedido</h2>
+      <ul id="cart" class="receipt"></ul><div id="totals" class="totals"></div>
+      <div class="actions"><button type="button" class="btn alt" id="another">Agregar otro</button><button type="button" class="btn" id="toDatos">Continuar</button></div>
+    </div>
+    <div id="v-datos" hidden>
+      <h2>Tus datos</h2><p class="code">Solo domicilios</p>
+      <form id="form" class="form" novalidate>
+        <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label>Nombre<input name="nombre" autocomplete="name"><small class="fe"></small></label>
+        <label>Teléfono<input name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="300 123 4567"><small class="fe"></small></label>
+        <label>Dirección<input name="dir" autocomplete="street-address"><small class="fe"></small></label>
+        <label>Barrio / Vereda<input name="barrio"><small class="fe"></small></label>
+        <label>Referencia del domicilio (opcional)<input name="ref" placeholder="Ej: casa blanca, portón negro"><small class="fe"></small></label>
+        <label>Método de pago<select name="pago" id="pago"></select><small class="fe"></small></label>
+        <label id="cashbox" hidden>¿Con cuánto vas a pagar?<input name="pagaCon" inputmode="numeric" placeholder="$50.000"><span id="chips" class="chips2"></span><small class="fe"></small></label>
+        <label>Nota para todo el pedido (opcional)<textarea name="notas" rows="2" maxlength="200"></textarea></label>
+        <div class="actions"><button type="button" class="btn alt" data-go="resumen">Editar pedido</button><button class="btn" type="submit">Revisar y enviar</button></div>
+      </form>
+    </div>
+    <div id="v-enviar" hidden>
+      <h2>Tu pedido está listo para enviar.</h2>
+      <p class="pill">Aún no enviado</p>
+      <div id="recap" class="receipt"></div>
+      <p class="explain">Al enviar, <b>MIKOS recibe tu pedido al instante</b> y se abre WhatsApp con el mensaje listo para que lo confirmes con nosotros.</p>
+      <p id="sendErr" class="errs" role="alert"></p>
+      <div class="actions"><button type="button" class="btn wa" id="wa">Enviar pedido</button><button type="button" class="btn alt" data-go="resumen">Editar pedido</button></div>
+    </div>
+    <div id="v-listo" hidden>
+      <h2>¡Pedido recibido!</h2>
+      <p class="code big">PEDIDO <b class="code-final"></b></p><p class="pill">Enviado a MIKOS</p>
+      <p class="explain" id="doneMsg"></p>
+      <div id="recapDone" class="receipt"></div>
+      <div class="actions"><a class="btn wa" id="waAgain" target="_blank" rel="noopener">Abrir WhatsApp</a><a class="btn alt" id="track" href="#" hidden>Seguir mi pedido</a><button type="button" class="btn alt" id="fresh">Hacer otro pedido</button></div>
+    </div>
+  </section>
+</main>
+<div id="toast" class="toast" role="status" hidden></div>
+<footer><img src="img/logo-mikos.png" alt="" height="80"><p id="foot"></p></footer>
+<script src="js/config.js?v=7"></script>
+<script src="js/boot.js?v=7"></script>
+</body>
+</html>

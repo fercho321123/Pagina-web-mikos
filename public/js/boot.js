@@ -18,12 +18,14 @@
     if (st.deliveryFee !== undefined) MIKOS.delivery = { fee: st.deliveryFee };
     if (st.schedule) MIKOS.schedule = st.schedule;
     var gone = {}; (st.unavailable || []).forEach(function (n) { gone[n] = 1; });
+    // Filtra lo agotado, pero NUNCA deja una lista vacía (si todo estuviera agotado, la carta se rompería).
+    function keep(list, test) { var f = list.filter(test); return f.length ? f : list; }
     Object.keys(MIKOS.groups).forEach(function (g) {
-      MIKOS.groups[g].items = MIKOS.groups[g].items.filter(function (i) { return !gone[i.n]; });
+      MIKOS.groups[g].items = keep(MIKOS.groups[g].items, function (i) { return !gone[i.n]; });
     });
     MIKOS.extras = (MIKOS.extras || []).filter(function (e) { return !gone[e.n]; });
-    MIKOS.tenders.sauces = MIKOS.tenders.sauces.filter(function (n) { return !gone[n]; });
-    MIKOS.tenders.packages = MIKOS.tenders.packages.filter(function (p) { return !gone[p.name]; });
+    MIKOS.tenders.sauces = keep(MIKOS.tenders.sauces, function (n) { return !gone[n]; });
+    MIKOS.tenders.packages = keep(MIKOS.tenders.packages, function (p) { return !gone[p.name]; });
     if (MIKOS.open === false) {
       var b = document.createElement("div");
       b.className = "closed-banner"; b.setAttribute("role", "status");

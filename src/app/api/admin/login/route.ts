@@ -5,6 +5,7 @@ export const dynamic = "force-dynamic";
 export const POST = handle(async (req: Request) => {
   assertSameOrigin(req);
   const ip = await ipHash(req);
+  if (Math.random() < 0.05) await q(`delete from login_attempts where at < now() - interval '1 day'`);
   const tries = await q<{ n: number }>(`select count(*)::int as n from login_attempts where ip_hash = $1 and at > now() - interval '10 minutes'`, [ip]);
   if (tries[0].n >= 8) throw new ApiError(429, "Demasiados intentos. Espera 10 minutos.");
   const { password, username, name } = await readJson(req, 3000);

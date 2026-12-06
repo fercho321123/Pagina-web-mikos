@@ -31,6 +31,8 @@ export default function Board() {
   const [audioReady, setAudioReady] = useState(false);
   const [toast, setToast] = useState("");
   const [showDone, setShowDone] = useState(false);
+  const [couriers, setCouriers] = useState<{ id: number; name: string }[]>([]);
+  const [payMethods, setPayMethods] = useState<string[]>(["Efectivo", "Nequi", "Daviplata", "Transferencia", "Datáfono"]);
   const audio = useRef<AudioContext | null>(null);
   const seen = useRef<Set<string> | null>(null);
   const lastRing = useRef(0);
@@ -64,6 +66,19 @@ export default function Board() {
     window.addEventListener("online", load);
     return () => { clearInterval(a); clearInterval(b); document.removeEventListener("visibilitychange", vis); window.removeEventListener("online", load); };
   }, [load]);
+
+  useEffect(() => {
+    api<any>("/api/admin/delivery").then(({ data }) => { if (data.ok) setCouriers(data.couriers.filter((c: any) => c.active).map((c: any) => ({ id: c.id, name: c.name }))); }).catch(() => {});
+  }, []);
+
+  const pay = async (o: Order, method: string) => {
+    const { data } = await api<any>("/api/admin/cash", { method: "POST", headers: jsonHeaders, body: JSON.stringify({ action: "pay", orderId: o.id, method }) });
+    if (data.ok) { flash("Cobro registrado ✔"); load(); } else flash(data.error || "No se pudo registrar el cobro.");
+  };
+  const assign = async (o: Order, courierId: string) => {
+    const { data } = await api<any>("/api/admin/delivery", { method: "POST", headers: jsonHeaders, body: JSON.stringify({ action: "assign", orderId: o.id, courierId: courierId || null }) });
+    if (data.ok) load(); else flash(data.error || "No se pudo asignar.");
+  };
 
   // Mantener la pantalla encendida (tablet de cocina)
   useEffect(() => {
@@ -172,7 +187,7 @@ export default function Board() {
               <section key={c.id} className="b-col">
                 <h2>{c.title} <span className="count">{list.length}</span></h2>
                 {list.length === 0 && <p className="muted empty">Sin pedidos</p>}
-                {list.map((o) => <Card key={o.id} o={o} now={now} onMove={move} onCancel={cancel} onPrint={print} />)}
+                {list.map((o) => <Card key={o.id} o={o} now={now} onMove={move} onCancel={cancel} onPrint={print} couriers={couriers} payMethods={payMethods} onPay={pay} onAssign={assign} />)}
               </section>
             );
           })}
@@ -202,8 +217,9 @@ export default function Board() {
   );
 }
 
-function Card({ o, now, onMove, onCancel, onPrint }: {
+function Card({ o, now, onMove, onCancel, onPrint, couriers, payMethods, onPay, onAssign }: {
   o: Order; now: number;
+  couriers: { id: number; name: string }[]; payMethods: string[]; onPay: (o: Order, m: string) => void; onAssign: (o: Order, c: string) => void;
   onMove: (o: Order, to: string) => void; onCancel: (o: Order) => void; onPrint: (o: Order, mode?: "packing" | "kitchen") => void;
 }) {
   const [busy, setBusy] = useState(false);
@@ -233,6 +249,22 @@ function Card({ o, now, onMove, onCancel, onPrint }: {
         <span>{o.paymentMethod}{change !== null && change > 0 ? ` · paga con ${money(o.payWith)} → devolver ${money(change)}` : ""}</span>
         <b>{money(o.total)}</b>
       </div>
+      {o.discount > 0 && <div className="muted">Cupón {o.couponCode}: −{money(o.discount)}</div>}
+      {!["NUEVO", "CANCELADO"].includes(o.status) && (
+        <div className="cobro">
+          {o.paymentStatus === "PAGADO" ? <span className="ok">✅ Cobrado · {o.paidMethod}</span> : <span className="red">⏳ Por cobrar</span>}
+          <select value="" onChange={(e) => e.target.value && onPay(o, e.target.value)} aria-label="Registrar cobro">
+            <option value="">{o.paymentStatus === "PAGADO" ? "Cambiar medio…" : "Registrar cobro…"}</option>
+            {payMethods.map((m) => <option key={m}>{m}</option>)}
+          </select>
+          {["LISTO", "DESPACHADO", "ENTREGADO"].includes(o.status) && couriers.length > 0 && (
+            <select value={o.courierId ?? ""} onChange={(e) => onAssign(o, e.target.value)} aria-label="Domiciliario">
+              <option value="">🛵 Sin domiciliario</option>
+              {couriers.map((c) => <option key={c.id} value={c.id}>🛵 {c.name}</option>)}
+            </select>
+          )}
+        </div>
+      )}
       {o.status === "CANCELADO" && <div className="oi-note">Cancelado{o.cancelReason ? `: ${o.cancelReason}` : ""}</div>}
       <div className="acts">
         {next && <button disabled={busy} className="btn btn-primary" onClick={() => run(() => onMove(o, next.to))}>{next.label}</button>}

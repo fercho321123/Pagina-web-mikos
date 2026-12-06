@@ -6,6 +6,7 @@ export const GET = handle(async () => { await requireOwner(); const users = awai
 export const POST = handle(async (req: Request) => {
   assertSameOrigin(req); await requireOwner(); const b = await readJson(req, 4000);
   const username = String(b.username || "").trim().toLowerCase(); const displayName = String(b.display_name || "").trim(); const password = String(b.password || "");
+  if (username === "admin") throw new ApiError(400, "Ese usuario está reservado para el dueño.");
   if (!/^[a-z0-9._-]{3,30}$/.test(username)) throw new ApiError(400, "El usuario debe tener 3 a 30 caracteres: letras, números, punto, guion o guion bajo.");
   if (displayName.length < 2 || displayName.length > 60) throw new ApiError(400, "Escribe un nombre de 2 a 60 caracteres.");
   if (password.length < 10) throw new ApiError(400, "La contraseña debe tener al menos 10 caracteres.");

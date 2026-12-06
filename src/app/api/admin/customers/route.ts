@@ -1,12 +1,12 @@
 import { handle, json } from "@/lib/http";
-import { requireOwner } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { q } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 // Autocompletar clientes frecuentes al crear un pedido a mano (por teléfono o nombre).
 export const GET = handle(async (req: Request) => {
-  await requireOwner();
+  await requireAdmin();
   const s = (new URL(req.url).searchParams.get("q") || "").trim().replace(/[%_\\]/g, "");
   if (s.length < 3) return json({ ok: true, customers: [] });
   const rows = await q(

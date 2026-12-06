@@ -1,3 +1,4 @@
+
 :root{--red:#800100;--red2:#a30200;--cream:#fdfbf7;--ink:#202020;--ink2:#2b2b2b;--ink3:#363636;--line:rgba(253,251,247,.16);--muted:#a9a59c;--ok:#2e9d5b;--amber:#d99a00;--blue:#3a7bd5}
 *{box-sizing:border-box;margin:0}
 html,body{background:var(--ink);color:var(--cream);font:400 15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -117,22 +118,214 @@ details summary{cursor:pointer;margin:14px 0 8px;font-weight:700}.extras{display
 .trk-items{list-style:none;padding:0;margin-top:22px;border-top:1px solid var(--line)}.trk-items li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .trk-total{text-align:right;margin-top:12px;font-size:1.1rem}.trk-back{display:block;text-align:center;margin-top:24px;color:var(--muted)}
 
-/* tirilla */
-.tk-page{background:#e9e9e9;min-height:100vh;color:#000}
-.tk-actions{display:flex;gap:10px;justify-content:center;padding:14px}
-.tk-page .btn{color:#fff}
-.tk{background:#fff;color:#000;margin:0 auto 24px;padding:3mm 3mm 6mm;font:600 13px/1.25 "Courier New",ui-monospace,monospace}
-.tk.w80{width:80mm}.tk.w58{width:58mm;font-size:11px}
-.tk hr{border:0;border-top:1px dashed #000;margin:6px 0}.tk hr.dbl{border-top:3px double #000}
-.tk-c{text-align:center}.tk-b{font-weight:900}.tk-big{font-size:1.5em;font-weight:900}.tk-xl{font-size:1.8em;font-weight:900}.tk-lg{font-size:1.1em}.tk-sm{font-size:.8em}
-.tk-r{text-align:right}.tk-k{font-weight:900}
-.tk-row{display:flex;justify-content:space-between;gap:6px}
-.tk-obs{border:2px solid #000;padding:3px 5px;margin:4px 0;font-weight:900;font-size:1.1em;text-transform:uppercase}
-.tk-item{break-inside:avoid}
-.tk-kitchen-ticket{break-after:page;page-break-after:always}
-.tk-kitchen-ticket:last-child{break-after:auto;page-break-after:auto}
-@media print{
-  html,body,.tk-page{background:#fff!important}
-  .no-print{display:none!important}
-  .tk{margin:0;width:100%!important;padding:1mm 2mm 8mm}
+/* =========================================================
+   TIRILLAS MIKOS
+========================================================= */
+
+.tk-page{
+  background:#e9e9e9;
+  min-height:100vh;
+  color:#000;
 }
+
+.tk-actions{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  padding:14px;
+}
+
+.tk-page .btn{
+  color:#fff;
+}
+
+.tk{
+  background:#fff;
+  color:#000;
+  margin:0 auto 24px;
+  padding:3mm 3mm 6mm;
+  font:600 13px/1.25 "Courier New",ui-monospace,monospace;
+  overflow-wrap:break-word;
+  word-wrap:break-word;
+}
+
+.tk.w80{
+  width:80mm;
+  max-width:80mm;
+}
+
+.tk.w58{
+  width:58mm;
+  max-width:58mm;
+  font-size:11px;
+}
+
+.tk hr{
+  border:0;
+  border-top:1px dashed #000;
+  margin:6px 0;
+}
+
+.tk hr.dbl{
+  border-top:3px double #000;
+}
+
+.tk-c{text-align:center}
+.tk-b{font-weight:900}
+.tk-big{font-size:1.5em;font-weight:900}
+.tk-xl{font-size:1.8em;font-weight:900}
+.tk-lg{font-size:1.1em}
+.tk-sm{font-size:.8em}
+.tk-r{text-align:right}
+.tk-k{font-weight:900}
+
+.tk-row{
+  display:flex;
+  justify-content:space-between;
+  gap:6px;
+}
+
+.tk-obs{
+  border:2px solid #000;
+  padding:3px 5px;
+  margin:4px 0;
+  font-weight:900;
+  font-size:1.1em;
+  text-transform:uppercase;
+}
+
+.tk-item{
+  break-inside:avoid;
+  page-break-inside:avoid;
+}
+
+/* =========================================================
+   TIRILLAS INDIVIDUALES DE COCINA
+========================================================= */
+
+.tk-kitchen-stack{
+  display:block;
+  width:100%;
+  margin:0;
+  padding:0;
+}
+
+.tk-kitchen-ticket{
+  display:block;
+  break-before:auto!important;
+  page-break-before:auto!important;
+  break-after:auto!important;
+  page-break-after:auto!important;
+  break-inside:avoid;
+  page-break-inside:avoid;
+  margin:0 auto 3mm!important;
+}
+
+.tk-kitchen-ticket:last-child{
+  margin-bottom:0!important;
+}
+
+/* =========================================================
+   CONFIGURACIÓN DE IMPRESIÓN
+========================================================= */
+
+@media print{
+
+  html,
+  body{
+    background:#fff!important;
+    color:#000!important;
+    margin:0!important;
+    padding:0!important;
+    min-height:0!important;
+  }
+
+  .tk-page{
+    background:#fff!important;
+    color:#000!important;
+    margin:0!important;
+    padding:0!important;
+    min-height:0!important;
+  }
+
+  /* Ocultar controles y botones */
+  .no-print,
+  .tk-actions{
+    display:none!important;
+  }
+
+  /* Contenedor de las tirillas de cocina */
+  .tk-kitchen-stack{
+    display:block!important;
+    width:100%!important;
+    margin:0!important;
+    padding:0!important;
+  }
+
+  /* Evitar que cada burro comience una página nueva */
+  .tk-kitchen-ticket{
+    display:block!important;
+    break-before:auto!important;
+    page-break-before:auto!important;
+    break-after:auto!important;
+    page-break-after:auto!important;
+    break-inside:avoid!important;
+    page-break-inside:avoid!important;
+    margin:0 0 3mm!important;
+    padding:2mm!important;
+  }
+
+  .tk-kitchen-ticket:last-child{
+    margin-bottom:0!important;
+  }
+
+  /* Mantener el ancho real del rollo */
+  .tk{
+    background:#fff!important;
+    color:#000!important;
+    margin:0 auto!important;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+
+  .tk.w80{
+    width:80mm!important;
+    max-width:80mm!important;
+  }
+
+  .tk.w58{
+    width:58mm!important;
+    max-width:58mm!important;
+  }
+
+  .tk hr{
+    border-color:#000!important;
+  }
+
+  .tk-obs{
+    border-color:#000!important;
+  }
+}
+
+/* inventario */
+.tbl-wrap{overflow-x:auto;background:var(--ink2);border:1px solid var(--line);border-radius:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+.tbl th{position:sticky;top:0;text-align:left;padding:10px 12px;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--line);background:var(--ink2)}
+.tbl td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle}.tbl tr:last-child td{border-bottom:0}
+.tbl .r{text-align:right}.tbl .nowrap{white-space:nowrap}.tbl tr.dim{opacity:.45}
+.pill-st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:800}.pill-st.good{background:#14532d}.pill-st.warn{background:#7a5a00}.pill-st.bad{background:#7f1d1d}
+.inline-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.inline-form input,.inline-form select{width:auto;flex:1 1 150px}
+input.cnt{width:110px;text-align:right}
+.modules{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.mod{display:block;text-decoration:none;background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:18px}
+.mod h3{font-size:1.1rem;text-transform:none;letter-spacing:0;color:var(--cream);margin:0 0 6px}.mod p{color:var(--muted);font-size:.9rem}
+.mod.live{border-color:var(--ok)}.mod .soon{display:inline-block;margin-top:10px;background:var(--ink3);border-radius:999px;padding:2px 10px;font-size:.75rem;color:var(--muted)}
+.mod.live .soon{background:#14532d;color:#fff}
+.nav-badge{background:#ff3b2f;color:#fff;border-radius:999px;padding:0 7px;font-size:.72rem;font-weight:800;margin-left:4px}
+
+/* reportes */
+.rep-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}
+.bars{display:grid;gap:6px}.bar{display:grid;grid-template-columns:150px 1fr 90px;gap:8px;align-items:center;font-size:.88rem}
+.bar .bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar .bt{background:var(--ink);border-radius:6px;height:14px;overflow:hidden}.bar .bt i{display:block;height:100%;background:var(--red2)}.bar b{text-align:right}
+@media(max-width:480px){.rep-grid{grid-template-columns:1fr}.bar{grid-template-columns:100px 1fr 70px}}
+.cobro{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:.88rem}.cobro select{width:auto;min-height:36px;padding:4px 8px;flex:1 1 130px}

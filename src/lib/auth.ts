@@ -6,6 +6,7 @@ import { q } from "./db";
 
 export const COOKIE = "mikos_admin";
 const MAX_AGE = 60 * 60 * 24 * 14;
+const activeCache = new Map<number, { ok: boolean; t: number }>();
 export type UserRole = "admin" | "employee";
 export type SessionUser = { name: string; role: UserRole; userId: number | null; username: string };
 function key() {
@@ -44,8 +45,14 @@ export async function getSession(): Promise<SessionUser | null> {
     const role = payload.role === "employee" ? "employee" : "admin";
     const userId = typeof payload.userId === "number" ? payload.userId : null;
     if (userId !== null) {
-      const rows = await q<{active:boolean}>("select active from staff_users where id=$1", [userId]);
-      if (!rows[0]?.active) return null;
+      const hit = activeCache.get(userId);
+      let ok: boolean;
+      if (hit && Date.now() - hit.t < 15_000) ok = hit.ok;
+      else {
+        const rows = await q<{active:boolean}>("select active from staff_users where id=$1", [userId]);
+        ok = !!rows[0]?.active; activeCache.set(userId, { ok, t: Date.now() });
+      }
+      if (!ok) return null;
     }
     return { name: String(payload.name || "Personal"), role, userId, username: String(payload.username || "admin") };
   } catch { return null; }

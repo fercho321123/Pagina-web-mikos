@@ -9,7 +9,8 @@
     "prebuild": "node scripts/sync-shared.mjs",
     "build": "next build",
     "start": "next start",
-    "db:migrate": "node scripts/migrate.mjs"
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:seed-inventory": "node scripts/seed-inventory.mjs"
   },
   "dependencies": {
     "jose": "^6.0.0",

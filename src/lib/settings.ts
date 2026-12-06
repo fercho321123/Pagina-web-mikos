@@ -6,6 +6,7 @@ export interface Settings {
   schedule: string;
   closed_message: string;
   auto_print: boolean;
+  auto_unavailable: boolean; // ocultar de la carta lo que se queda sin insumo
 }
 
 export const DEFAULTS: Settings = {
@@ -14,6 +15,7 @@ export const DEFAULTS: Settings = {
   schedule: "",
   closed_message: "Por ahora no estamos recibiendo pedidos. ¡Vuelve pronto!",
   auto_print: false,
+  auto_unavailable: false,
 };
 
 export async function getSettings(): Promise<Settings> {

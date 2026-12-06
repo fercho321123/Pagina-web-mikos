@@ -4,6 +4,8 @@ import { q, tx } from "./db";
 import { ApiError } from "./http";
 import { loadLegacy } from "./legacy";
 import { getSettings, getUnavailable } from "./settings";
+import { syncStock, refreshAutoAvailability } from "./inventory";
+import { syncPayment } from "./biz";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export const STATUSES = ["NUEVO", "CONFIRMADO", "EN_PREPARACION", "LISTO", "DESPACHADO", "ENTREGADO", "CANCELADO"] as const;
@@ -39,6 +41,11 @@ export interface Order {
   cancelReason: string | null;
   printedAt: string | null;
   printCount: number;
+  courierId: number | null;
+  paymentStatus: string;
+  paidMethod: string | null;
+  discount: number;
+  couponCode: string | null;
 }
 
 const iso = (d: any) => (d ? new Date(d).toISOString() : null);
@@ -74,6 +81,11 @@ export function mapOrder(r: any): Order {
     cancelReason: r.cancel_reason,
     printedAt: iso(r.printed_at),
     printCount: r.print_count,
+    courierId: r.courier_id == null ? null : Number(r.courier_id),
+    paymentStatus: r.payment_status,
+    paidMethod: r.paid_method,
+    discount: r.discount,
+    couponCode: r.coupon_code,
   };
 }
 
@@ -81,7 +93,8 @@ export function mapOrder(r: any): Order {
 const COLS = `id, seq, code, to_char(day,'YYYY-MM-DD') as day, daily_no, client_token, public_token, source, status,
   customer_name, customer_phone, address, neighborhood, reference, payment_method, pay_with, order_note,
   items, totals, total, created_by, created_at, updated_at, confirmed_at, ready_at, dispatched_at,
-  delivered_at, cancelled_at, cancel_reason, printed_at, print_count`;
+  delivered_at, cancelled_at, cancel_reason, printed_at, print_count,
+  courier_id, payment_status, paid_method, discount, coupon_code`;
 
 // ---------------------------------------------------------------------------------------------
 // Validación: el servidor NUNCA confía en precios del navegador; recalcula todo desde la carta.
@@ -165,6 +178,7 @@ export interface CreateInput {
   ipHash?: string | null;
   actor: string;
   skipAvailability?: boolean;
+  couponCode?: string | null;
 }
 
 export async function createOrder(input: CreateInput): Promise<{ order: Order; snapshot: any; duplicate: boolean }> {
@@ -206,7 +220,28 @@ export async function createOrder(input: CreateInput): Promise<{ order: Order; s
   if (Object.keys(errs).length) throw bad(Object.values(errs)[0] as string, { code: "INVALID_CUSTOMER", fields: errs });
   const cust = { ...cust0, tel: MK.digits(cust0.tel), pagaCon: MK.isCash(cust0.pago) ? String(+MK.digits(cust0.pagaCon)) : "" };
 
-  const snapshot = MK.buildOrder("PENDIENTE", lines, cust);
+  // Pedido manual: si el barrio tiene una zona con tarifa propia, se usa esa tarifa de domicilio.
+  let snapshot = MK.buildOrder("PENDIENTE", lines, cust);
+  if (input.source === "manual" && cust.barrio) {
+    const z = (await q(`select fee from zones where active and lower(name) = lower($1)`, [cust.barrio]))[0];
+    if (z) { const Lz = loadLegacy({ deliveryFee: Number(z.fee) }); snapshot = Lz.MK.buildOrder("PENDIENTE", lines, cust); }
+  }
+
+  // Cupón (solo pedidos creados en el panel): descuenta sobre productos, nunca sobre el domicilio.
+  let discount = 0, couponCode: string | null = null;
+  const code = String(input.couponCode || "").trim().toUpperCase().slice(0, 30);
+  if (code) {
+    const cp = (await q(`select * from coupons where code = $1 and active`, [code]))[0];
+    const sub = (snapshot.totals.base || 0) + (snapshot.totals.extras || 0);
+    if (!cp) throw bad("Ese cupón no existe o está desactivado.");
+    if (cp.valid_until && new Date(cp.valid_until) < new Date(new Date().toLocaleDateString("en-CA", { timeZone: "America/Bogota" }))) throw bad("Ese cupón está vencido.");
+    if (cp.max_uses && cp.uses >= cp.max_uses) throw bad("Ese cupón ya alcanzó su límite de usos.");
+    if (sub < cp.min_total) throw bad(`El cupón aplica desde $${Number(cp.min_total).toLocaleString("es-CO")} en productos.`);
+    discount = cp.kind === "percent" ? Math.round((sub * Number(cp.value)) / 100) : Math.round(Number(cp.value));
+    discount = Math.max(0, Math.min(discount, sub));
+    couponCode = code;
+    snapshot.totals = { ...snapshot.totals, discount, coupon: code, total: snapshot.totals.total - discount };
+  }
   const publicToken = randomBytes(9).toString("base64url");
 
   const run = () =>
@@ -220,12 +255,16 @@ export async function createOrder(input: CreateInput): Promise<{ order: Order; s
       const row = (await cl.query(
         `insert into orders (seq, code, day, daily_no, client_token, public_token, source, status,
            customer_name, customer_phone, address, neighborhood, reference, payment_method, pay_with, order_note,
-           items, totals, total, ip_hash, created_by)
-         values ($1,$2,$3,$4,$5,$6,$7,'NUEVO',$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb,$17::jsonb,$18,$19,$20)
+           items, totals, total, ip_hash, created_by, discount, coupon_code)
+         values ($1,$2,$3,$4,$5,$6,$7,'NUEVO',$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb,$17::jsonb,$18,$19,$20,$21,$22)
          returning ${COLS}`,
         [seq, code, day, dn, token, publicToken, input.source, cust.nombre, cust.tel, cust.dir, cust.barrio, cust.ref,
          cust.pago, cust.pagaCon ? Number(cust.pagaCon) : null, cust.notas, JSON.stringify(snapshot.items),
-         JSON.stringify(snapshot.totals), snapshot.totals.total, input.ipHash ?? null, input.actor])).rows[0];
+         JSON.stringify(snapshot.totals), snapshot.totals.total, input.ipHash ?? null, input.actor, discount, couponCode])).rows[0];
+      if (couponCode) {
+        const u = await cl.query(`update coupons set uses = uses + 1 where code = $1 and (max_uses is null or uses < max_uses)`, [couponCode]);
+        if (!u.rowCount) throw bad("Ese cupón ya alcanzó su límite de usos.");
+      }
       await cl.query(`insert into order_events (order_id, actor, type, to_status, note) values ($1,$2,'creado','NUEVO',$3)`,
         [row.id, input.actor, input.source === "web" ? "Pedido desde la carta web" : "Pedido creado en el panel"]);
       return mapOrder(row);
@@ -334,8 +373,10 @@ export async function changeStatus(id: string, to: Status, actor: string, opts: 
     await cl.query(
       `insert into order_events (order_id, actor, type, from_status, to_status, note) values ($1,$2,'estado',$3,$4,$5)`,
       [id, actor, cur.status, to, reason]);
+    await syncStock(cl, id, to, actor);
+    await syncPayment(cl, id, to);
     return mapOrder(row);
-  });
+  }).then(async (o) => { await refreshAutoAvailability(); return o; });
 }
 
 export async function markPrinted(id: string, actor: string) {

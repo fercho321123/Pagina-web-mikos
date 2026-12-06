@@ -99,6 +99,7 @@ export default async function Ticket({ params, searchParams }: {
           <div className="tk-row"><span>Subtotal</span><span>{money(t.base)}</span></div>
           {t.extras > 0 && <div className="tk-row"><span>Extras</span><span>{money(t.extras)}</span></div>}
           <div className="tk-row"><span>Domicilio</span><span>{t.delivery == null ? "POR CONFIRMAR" : money(t.delivery)}</span></div>
+          {o.discount > 0 && <div className="tk-row"><span>Cupón {o.couponCode}</span><span>-{money(o.discount)}</span></div>}
           <div className="tk-row tk-xl"><span>TOTAL</span><span>{money(o.total)}</span></div>
           <hr />
           <div className="tk-b tk-lg">PAGO: {o.paymentMethod.toUpperCase()}</div>

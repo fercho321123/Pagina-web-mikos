@@ -36,7 +36,7 @@ const MIKOS = {
       { n: "Tocineta",   addPrice: 6000 } ] },
     salsa: { title: "Salsa", addPrice: 2000, items: [
       { n: "Salsa de la casa" }, { n: "Salsa de guacamole" }, { n: "Salsa miel picante" },
-      { n: "Salsa BBQ" }, { n: "Salsa aceitunas" }, { n: "Salsa de mostaza y miel" } ] }
+      { n: "Salsa BBQ" }, { n: "Salsa aceitunas" }, { n: "Salsa de mostazamiel" } ] }
   },
   
   extras: [
@@ -46,7 +46,7 @@ const MIKOS = {
   // --- Chicken tenders: paquetes de tamaño fijo, no se arman por grupos como el burrito ---
   tenders: {
     // Mismas 3 salsas del burrito (reusan sus fotos en img/items/). Cada paquete incluye 2, a elegir aquí.
-    sauces: ["Salsa miel picante", "Salsa de mostaza y miel", "Salsa aceitunas"],
+    sauces: ["Salsa miel picante", "Salsa de mostazamiel", "Salsa aceitunas"],
     sauceCupPrice: 5000, 
     packages: [
       { id: "t5",  name: "Tenders x5",  pieces: 5,  fries: "1 porción de papas a la francesa",              price: 22000 },

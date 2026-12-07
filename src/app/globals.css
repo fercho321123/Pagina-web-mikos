@@ -203,107 +203,107 @@ details summary{cursor:pointer;margin:14px 0 8px;font-weight:700}.extras{display
    TIRILLAS INDIVIDUALES DE COCINA
 ========================================================= */
 
-.tk-kitchen-stack{
-  display:block;
-  width:100%;
-  margin:0;
-  padding:0;
+.tk-kitchen-stack {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
 }
 
-.tk-kitchen-ticket{
-  display:block;
-  break-before:auto!important;
-  page-break-before:auto!important;
-  break-after:auto!important;
-  page-break-after:auto!important;
-  break-inside:avoid;
-  page-break-inside:avoid;
-  margin:0 auto 3mm!important;
+.tk-kitchen-ticket {
+  display: block;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  break-after: page;
+  page-break-after: always;
+  margin: 0 auto;
 }
 
-.tk-kitchen-ticket:last-child{
-  margin-bottom:0!important;
+.tk-kitchen-ticket:last-child {
+  break-after: auto;
+  page-break-after: auto;
+  margin-bottom: 0;
 }
 
 /* =========================================================
    CONFIGURACIÓN DE IMPRESIÓN
 ========================================================= */
 
-@media print{
+@media print {
 
   html,
-  body{
-    background:#fff!important;
-    color:#000!important;
-    margin:0!important;
-    padding:0!important;
-    min-height:0!important;
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
   }
 
-  .tk-page{
-    background:#fff!important;
-    color:#000!important;
-    margin:0!important;
-    padding:0!important;
-    min-height:0!important;
+  .tk-page {
+    background: #fff !important;
+    color: #000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
   }
 
-  /* Ocultar controles y botones */
   .no-print,
-  .tk-actions{
-    display:none!important;
+  .tk-actions {
+    display: none !important;
   }
 
-  /* Contenedor de las tirillas de cocina */
-  .tk-kitchen-stack{
-    display:block!important;
-    width:100%!important;
-    margin:0!important;
-    padding:0!important;
+  .tk-kitchen-stack {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
-  /* Evitar que cada burro comience una página nueva */
-  .tk-kitchen-ticket{
-    display:block!important;
-    break-before:auto!important;
-    page-break-before:auto!important;
-    break-after:auto!important;
-    page-break-after:auto!important;
-    break-inside:avoid!important;
-    page-break-inside:avoid!important;
-    margin:0 0 3mm!important;
-    padding:2mm!important;
+  /* Cada unidad de cocina se imprime en una página independiente */
+  .tk-kitchen-ticket {
+    display: block !important;
+    break-before: auto !important;
+    page-break-before: auto !important;
+    break-after: page !important;
+    page-break-after: always !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    margin: 0 !important;
+    padding: 2mm !important;
   }
 
-  .tk-kitchen-ticket:last-child{
-    margin-bottom:0!important;
+  /* La última etiqueta no necesita salto después */
+  .tk-kitchen-ticket:last-child {
+    break-after: auto !important;
+    page-break-after: auto !important;
+    margin-bottom: 0 !important;
   }
 
-  /* Mantener el ancho real del rollo */
-  .tk{
-    background:#fff!important;
-    color:#000!important;
-    margin:0 auto!important;
-    -webkit-print-color-adjust:exact;
-    print-color-adjust:exact;
+  .tk {
+    background: #fff !important;
+    color: #000 !important;
+    margin: 0 auto !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
-  .tk.w80{
-    width:80mm!important;
-    max-width:80mm!important;
+  .tk.w80 {
+    width: 80mm !important;
+    max-width: 80mm !important;
   }
 
-  .tk.w58{
-    width:58mm!important;
-    max-width:58mm!important;
+  .tk.w58 {
+    width: 58mm !important;
+    max-width: 58mm !important;
   }
 
-  .tk hr{
-    border-color:#000!important;
+  .tk hr {
+    border-color: #000 !important;
   }
 
-  .tk-obs{
-    border-color:#000!important;
+  .tk-obs {
+    border-color: #000 !important;
   }
 }
 

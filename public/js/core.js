@@ -76,7 +76,26 @@ MK.checkCustomer = (c, total) => {
 // Carrito: cada línea es independiente y lleva sus propias selecciones
 MK.cart = {
   lines: [], KEY: "mikos-cart-v2",
-  load() { try { const d = JSON.parse(localStorage.getItem(this.KEY)); this.lines = (d || []).filter((l) => l.id && (l.kind === "tenders" ? Array.isArray(l.sauces) : l.picks && MK.KEYS.every((g) => Array.isArray(l.picks[g])))); } catch (e) { this.lines = []; } },
+  dropped: 0,
+  // Un carrito guardado con una versión vieja de la carta (producto renombrado o quitado) se descarta línea por línea.
+  valid(l) {
+    try {
+      if (!l || !l.id || !(l.qty >= 1)) return false;
+      if (l.kind === "tenders") {
+        return MIKOS.tenders.packages.some((p) => p.id === l.pkg) && Array.isArray(l.sauces) && l.sauces.every((s) => MIKOS.tenders.sauces.includes(s)) && Object.keys(l.cups || {}).every((s) => MIKOS.tenders.sauces.includes(s));
+      }
+      if (!MIKOS.sizes.some((s) => s.id === l.size) || !l.picks) return false;
+      return MK.KEYS.every((g) => Array.isArray(l.picks[g]) && l.picks[g].every((n) => MIKOS.groups[g].items.some((i) => i.n === n)));
+    } catch (e) { return false; }
+  },
+  load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(this.KEY)) || [];
+      this.lines = Array.isArray(d) ? d.filter((l) => this.valid(l)) : [];
+      this.dropped = (Array.isArray(d) ? d.length : 0) - this.lines.length;
+      if (this.dropped) this.save();
+    } catch (e) { this.lines = []; }
+  },
   save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.lines)); } catch (e) {} },
   upsert(l, id) { const line = { ...MK.clone(l), id: id || "L" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }; const i = this.lines.findIndex((x) => x.id === id); i > -1 ? (this.lines[i] = line) : this.lines.push(line); this.save(); return line; },
   remove(id) { const i = this.lines.findIndex((l) => l.id === id); if (i < 0) return null; const [l] = this.lines.splice(i, 1); this.save(); return { l, i }; },

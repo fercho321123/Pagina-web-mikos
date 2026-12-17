@@ -270,6 +270,9 @@ function build() {
     }
   });
 
+  // El método de pago se restaura sin disparar "change": hay que mostrar (u ocultar) el campo de efectivo a mano.
+  $("#cashbox").hidden = !MK.isCash($("#pago").value);
+
   $("#foot").textContent =
     `MIKOS, territorio del sabor. Solo domicilios. WhatsApp ${MIKOS.whatsapp}`;
 
@@ -1324,47 +1327,70 @@ document.addEventListener("submit", (e) => {
 
   e.preventDefault();
 
-  const f = Object.fromEntries(new FormData(e.target));
-  const tot = MK.totals(MK.cart.lines).total;
-  const errs = MK.checkCustomer(f, tot);
-
-  $$("#form .fe").forEach((s) => {
-    s.textContent = "";
-  });
-
-  Object.entries(errs).forEach(([k, m]) => {
-    const el = $(`#form [name="${k}"]`);
-
-    if (el) {
-      el.closest("label").querySelector(".fe").textContent = m;
-    }
-  });
-
-  if (Object.keys(errs).length) {
-    $(`#form [name="${Object.keys(errs)[0]}"]`).focus();
-
-    return;
-  }
-
-  cust = {
-    ...f,
-    tel: MK.digits(f.tel),
-    pagaCon: MK.isCash(f.pago)
-      ? String(+MK.digits(f.pagaCon))
-      : ""
-  };
+  const box = $("#formErr");
+  if (box) box.textContent = "";
 
   try {
-    localStorage.setItem(
-      "mikos-customer",
-      JSON.stringify({
-        ...cust,
-        pagaCon: ""
-      })
-    );
-  } catch (x) {}
+    const f = Object.fromEntries(new FormData(e.target));
+    const tot = MK.totals(MK.cart.lines).total;
+    const errs = MK.checkCustomer(f, tot);
 
-  go("enviar");
+    $$("#form .fe").forEach((s) => {
+      s.textContent = "";
+    });
+
+    // Si falta el dato de efectivo, el campo tiene que estar visible para que el cliente lo vea.
+    $("#cashbox").hidden = !MK.isCash($("#pago").value);
+
+    Object.entries(errs).forEach(([k, m]) => {
+      const el = $(`#form [name="${k}"]`);
+      const fe = el && el.closest("label") && el.closest("label").querySelector(".fe");
+
+      if (fe) {
+        fe.textContent = m;
+      }
+    });
+
+    const keys = Object.keys(errs);
+
+    if (keys.length) {
+      // Resumen visible aunque algún campo no se pueda mostrar.
+      if (box) box.textContent = "Revisa los datos marcados en rojo: " + keys.map((k) => errs[k].replace(/\.$/, "")).join(" · ");
+
+      const first = $(`#form [name="${keys[0]}"]`);
+
+      if (first) {
+        first.focus();
+        first.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      return;
+    }
+
+    cust = {
+      ...f,
+      tel: MK.digits(f.tel),
+      pagaCon: MK.isCash(f.pago)
+        ? String(+MK.digits(f.pagaCon))
+        : ""
+    };
+
+    try {
+      localStorage.setItem(
+        "mikos-customer",
+        JSON.stringify({
+          ...cust,
+          pagaCon: ""
+        })
+      );
+    } catch (x) {}
+
+    go("enviar");
+  } catch (err) {
+    console.error(err);
+    if (box) box.textContent = "No pudimos continuar. Toca “Reiniciar y continuar” e inténtalo de nuevo.";
+    if (window.MKRescue) window.MKRescue.show();
+  }
 });
 
 // ======================================================
@@ -1379,3 +1405,6 @@ setProduct("armar");
 if (MK.cart.lines.length) {
   paint();
 }
+
+// La app terminó de iniciar sin errores (lo usa el auto-rescate de boot.js).
+window.__mkReady = true;

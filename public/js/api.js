@@ -57,7 +57,7 @@ const MKAPI = (() => {
     showErr(""); setBusy(true);
     let win = null;
     try { win = window.open("", "_blank"); } catch (e) {}        // se abre ya (con el toque del cliente) para que no lo bloqueen
-    const body = { clientToken: tokenFor(order.id), lines: lines.map(strip), customer: cust, hp: cust.website || "" };
+    const body = { clientToken: tokenFor(order.id), lines: lines.map(strip), customer: cust, hp: cust.ap_trap_0 || "" };
 
     let res = null;
     for (let i = 0; i < 3 && !res; i++) {

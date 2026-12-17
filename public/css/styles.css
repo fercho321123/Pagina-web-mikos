@@ -874,3 +874,8 @@ button, .btn, a {
 #sendErr{min-height:1.2em}
 #v-listo .receipt{max-width:560px}
 .btn:disabled{opacity:.6;cursor:wait}
+
+/* --- Auto-rescate --- */
+.rescue{position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#202020;color:#fdfbf7;border:3px solid #fdfbf7;box-shadow:6px 6px 0 #800100;padding:12px 14px;font:600 .95rem Montserrat,sans-serif}
+.rescue button{background:#800100;color:#fdfbf7;border:2px solid #fdfbf7;padding:10px 14px;font:800 .9rem "Anton",Impact,sans-serif;text-transform:uppercase;cursor:pointer}
+#formErr{color:#800100;font-weight:700;min-height:1.2em;margin:6px 0}

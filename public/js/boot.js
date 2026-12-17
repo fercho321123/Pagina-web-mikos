@@ -1,18 +1,54 @@
 // Arranque de la carta: consulta al servidor (¿abierto?, domicilio, agotados) y luego carga el resto.
 // Si el servidor no responde en 2,5 s, la carta funciona igual con los datos de config.js.
 (function () {
-  var SCRIPTS = ["js/core.js?v=7", "js/order.js?v=7", "js/api.js?v=7", "js/app.js?v=7"];
+  var FILES = ["js/core.js", "js/order.js", "js/api.js", "js/app.js"];
+  var VERSION = "8"; // se reemplaza por el identificador del despliegue cuando el servidor lo informa
+  var KEEP = ["mikos-outbox"];                       // pedidos pendientes de reenviar: nunca se borran
+
+  // ---------- Auto-rescate: si algo se rompe, el cliente no tiene que borrar el caché ----------
+  function clearSaved() {
+    try {
+      Object.keys(localStorage).forEach(function (k) { if (k.indexOf("mikos-") === 0 && KEEP.indexOf(k) < 0) localStorage.removeItem(k); });
+    } catch (e) {}
+  }
+  var banner = null;
+  var Rescue = window.MKRescue = {
+    show: function (msg) {
+      if (banner || !document.body) return;
+      banner = document.createElement("div");
+      banner.className = "rescue"; banner.setAttribute("role", "alert");
+      banner.innerHTML = "<span></span><button type=\"button\">Reiniciar y continuar</button>";
+      banner.firstChild.textContent = msg || "Algo no salió bien en la carta.";
+      banner.lastChild.onclick = function () { clearSaved(); location.reload(); };
+      document.body.appendChild(banner);
+    }
+  };
+  function fromOurCode(src) { return /\/js\/|boot\.js|app\.js|core\.js|order\.js|api\.js/.test(String(src || "")); }
+  function onFail(src) {
+    if (!fromOurCode(src)) return;
+    // Falló al arrancar (datos guardados viejos o dañados): se limpia solo y se recarga UNA vez.
+    var tried = false; try { tried = sessionStorage.getItem("mikos-healed") === "1"; } catch (e) {}
+    if (!window.__mkReady && !tried) {
+      try { sessionStorage.setItem("mikos-healed", "1"); } catch (e) {}
+      clearSaved(); location.reload(); return;
+    }
+    Rescue.show();
+  }
+  window.addEventListener("error", function (ev) { onFail(ev.filename); });
+  window.addEventListener("unhandledrejection", function (ev) { onFail(ev.reason && ev.reason.stack); });
 
   function load() {
-    SCRIPTS.forEach(function (src) {
+    FILES.forEach(function (f) {
       var s = document.createElement("script");
-      s.src = src; s.async = false; // async=false conserva el orden de ejecución
+      s.src = f + "?v=" + VERSION; s.async = false; // async=false conserva el orden de ejecución
+      s.onerror = function () { Rescue.show("No pudimos cargar la carta. Revisa tu conexión."); };
       document.body.appendChild(s);
     });
   }
 
   function apply(st) {
     if (!st || st.ok !== true) return;
+    if (st.build) VERSION = String(st.build);
     MIKOS.open = st.open !== false;
     MIKOS.closedMessage = st.closedMessage || "Por ahora no estamos recibiendo pedidos.";
     if (st.deliveryFee !== undefined) MIKOS.delivery = { fee: st.deliveryFee };

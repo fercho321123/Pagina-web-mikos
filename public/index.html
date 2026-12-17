@@ -104,7 +104,7 @@
     <div id="v-datos" hidden>
       <h2>Tus datos</h2><p class="code">Solo domicilios</p>
       <form id="form" class="form" novalidate>
-        <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input name="ap_trap_0" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <label>Nombre<input name="nombre" autocomplete="name"><small class="fe"></small></label>
         <label>Teléfono<input name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="300 123 4567"><small class="fe"></small></label>
         <label>Dirección<input name="dir" autocomplete="street-address"><small class="fe"></small></label>
@@ -113,6 +113,7 @@
         <label>Método de pago<select name="pago" id="pago"></select><small class="fe"></small></label>
         <label id="cashbox" hidden>¿Con cuánto vas a pagar?<input name="pagaCon" inputmode="numeric" placeholder="$50.000"><span id="chips" class="chips2"></span><small class="fe"></small></label>
         <label>Nota para todo el pedido (opcional)<textarea name="notas" rows="2" maxlength="200"></textarea></label>
+        <p id="formErr" class="errs" role="alert"></p>
         <div class="actions"><button type="button" class="btn alt" data-go="resumen">Editar pedido</button><button class="btn" type="submit">Revisar y enviar</button></div>
       </form>
     </div>
@@ -135,7 +136,7 @@
 </main>
 <div id="toast" class="toast" role="status" hidden></div>
 <footer><img src="img/logo-mikos.png" alt="" height="80"><p id="foot"></p></footer>
-<script src="js/config.js?v=7"></script>
-<script src="js/boot.js?v=7"></script>
+<script src="js/config.js?v=8"></script>
+<script src="js/boot.js?v=8"></script>
 </body>
 </html>
